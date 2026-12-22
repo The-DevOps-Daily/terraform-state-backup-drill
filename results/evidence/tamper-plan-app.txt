@@ -1,0 +1,30 @@
+  + create
+  ~ update in-place
+  # random_password.db["orders"] will be created
+  + resource "random_password" "db" {
+      + bcrypt_hash = (sensitive value)
+      + id          = (known after apply)
+      + length      = 32
+      + lower       = true
+      + min_lower   = 0
+      + min_numeric = 0
+      + min_special = 0
+      + min_upper   = 0
+      + number      = true
+      + numeric     = true
+      + result      = (sensitive value)
+      + special     = false
+      + upper       = true
+  # terraform_data.egress_rule will be updated in-place
+  ~ resource "terraform_data" "egress_rule" {
+      ~ input  = {
+          ~ allowed_cidrs = [
+              ~ "192.0.2.0/24" -> "203.0.113.0/24",
+      ~ output = {
+          - allowed_cidrs = [
+              - "10.20.0.0/16",
+              - "192.0.2.0/24",
+Plan: 1 to add, 1 to change, 0 to destroy.
+Changes to Outputs:
+  ~ db_password_ids = {
+      ~ orders  = "none" -> (known after apply)

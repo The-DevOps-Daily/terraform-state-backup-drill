@@ -1,0 +1,58 @@
+== changed outside the apply job: network app (plakar diff 18a69853 1b99f2f9)
+--- 18a69853:/dev/shm/tfstate-backup-stage/state/app.tfstate
++++ 1b99f2f9:/dev/shm/tfstate-backup-stage/state/app.tfstate
+@@ -131,42 +131,6 @@
+             "numeric": true,
+             "override_special": null,
+             "result": "<redacted>",
+-            "special": false,
+-            "upper": true
+-          },
+-          "sensitive_attributes": [
+-            [
+-              {
+-                "type": "get_attr",
+-                "value": "bcrypt_hash"
+-              }
+-            ],
+-            [
+-              {
+-                "type": "get_attr",
+-                "value": "result"
+-              }
+-            ]
+-          ],
+-          "identity_schema_version": 0
+-        },
+-        {
+-          "index_key": "orders",
+-          "schema_version": 3,
+-          "attributes": {
+-            "bcrypt_hash": "<redacted>",
+-            "id": "none",
+-            "keepers": null,
+-            "length": 32,
+-            "lower": true,
+-            "min_lower": 0,
+-            "min_numeric": 0,
+-            "min_special": 0,
+-            "min_upper": 0,
+-            "number": true,
+-            "numeric": true,
+-            "override_special": null,
+-            "result": "<redacted>",
+             "special": false,
+             "upper": true
+           },
+--- 18a69853:/dev/shm/tfstate-backup-stage/state/network.tfstate
++++ 1b99f2f9:/dev/shm/tfstate-backup-stage/state/network.tfstate
+@@ -11,7 +11,7 @@
+     "egress_cidrs": {
+       "value": [
+         "10.20.0.0/16",
+-        "192.0.2.0/24"
++        "203.0.113.0/24"
+       ],
+       "type": [
+         "tuple",
+{"latest":"1b99f2f9","latest_ok":false,"changed":["network","app"],"last_good":"18a69853"}

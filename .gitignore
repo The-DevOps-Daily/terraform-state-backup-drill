@@ -1,0 +1,4 @@
+.tools/
+.work/
+stacks/*/.terraform/
+stacks/*/terraform.tfstate*

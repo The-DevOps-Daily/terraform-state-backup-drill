@@ -1,0 +1,40 @@
+  + create
+  # terraform_data.dns_record[0] will be created
+  + resource "terraform_data" "dns_record" {
+      + id     = (known after apply)
+      + input  = {
+          + name  = "svc-0000.internal.test"
+          + ttl   = 300
+          + type  = "A"
+          + value = "10.20.0.1"
+      + output = (known after apply)
+  # terraform_data.dns_record[1] will be created
+  + resource "terraform_data" "dns_record" {
+      + id     = (known after apply)
+      + input  = {
+          + name  = "svc-0001.internal.test"
+          + ttl   = 300
+          + type  = "A"
+          + value = "10.20.0.2"
+      + output = (known after apply)
+  # terraform_data.dns_record[2] will be created
+  + resource "terraform_data" "dns_record" {
+      + id     = (known after apply)
+      + input  = {
+          + name  = "svc-0002.internal.test"
+          + ttl   = 300
+          + type  = "A"
+          + value = "10.20.0.3"
+      + output = (known after apply)
+  # terraform_data.dns_record[3] will be created
+  + resource "terraform_data" "dns_record" {
+      + id     = (known after apply)
+      + input  = {
+          + name  = "svc-0003.internal.test"
+          + ttl   = 300
+          + type  = "A"
+          + value = "10.20.0.4"
+      + output = (known after apply)
+  # terraform_data.dns_record[4] will be created
+  + resource "terraform_data" "dns_record" {
+      + id     = (known after apply)

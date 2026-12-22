@@ -1,0 +1,2 @@
+./scripts/backup.sh: line 17: [: : integer expression expected
+REFUSED: network state is empty or missing

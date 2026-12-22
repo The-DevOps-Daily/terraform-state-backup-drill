@@ -6,7 +6,13 @@ WORK="$ROOT/.work"
 export PATH="$ROOT/.tools/bin:$PATH"
 
 # Plakar keeps its config, cache and data under .work, not in $HOME.
-export XDG_CONFIG_HOME="$WORK/xdg/config" XDG_CACHE_HOME="$WORK/xdg/cache" XDG_DATA_HOME="$WORK/xdg/data"
+export XDG_CONFIG_HOME="$WORK/xdg/config" XDG_DATA_HOME="$WORK/xdg/data"
+# Plakar's cache grows with the number of snapshots (about 150 MB at 40 snapshots
+# here). It lives in tmpfs so the disk stays small, and it is cleared before every
+# timed run (clear_plakar_cache below). Refuse a cache directory we do not own.
+export XDG_CACHE_HOME="/dev/shm/tfstate-drill-cache-$(id -u)"
+mkdir -p -m 700 "$XDG_CACHE_HOME"
+[ -O "$XDG_CACHE_HOME" ] || { echo "cache dir $XDG_CACHE_HOME is not ours" >&2; exit 1; }
 STORE="${STORE:-$WORK/stores/primary}"         # main Plakar store (a directory; any Plakar store works)
 OFFSITE="$WORK/stores/offsite"        # second store, filled by `plakar sync`
 PTAR="$WORK/offline/tfstate-backup.ptar"
@@ -42,10 +48,11 @@ LEDGER="$WORK/ci-log/applies.log"     # what the CI apply job recorded
 
 pk() { plakar -keyfile "$PASSFILE" "$@"; }
 
-# The newest apply-log entry for a stack at or before a UTC time (default: now).
-# Prints "<serial> <sha256>". Log lines: time, stack, serial, sha256[, note].
+# The newest trusted apply-log entry for a stack at or before a UTC time
+# (default: now). Prints "<serial> <sha256>". Log lines: time, stack, serial,
+# sha256[, note]. Entries noted "untrusted-..." are ignored.
 ledger_latest() {
-  awk -F'\t' -v st="$1" -v t="${2:-9999}" '$2 == st && $1 <= t { s = $3; h = $4 } END { if (h != "") print s, h }' "$LEDGER"
+  awk -F'\t' -v st="$1" -v t="${2:-9999}" '$2 == st && $1 <= t && $5 !~ /^untrusted/ { s = $3; h = $4 } END { if (h != "") print s, h }' "$LEDGER"
 }
 
 # Digests of the two state files in a snapshot, as "network <sha>" and
@@ -58,3 +65,33 @@ state_digests() {
   echo "$out"
 }
 now_ms() { date +%s%3N; }
+
+# Snapshot list (one plakar call) and the time of one snapshot in it.
+# Only snapshot lines: plakar may print a welcome text first after its cache is cleared.
+snap_lines() { grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]+Z +[0-9a-f]{8} ' || true; }
+snapshot_listing() { pk at "$STORE" ls -name tfstate-and-ci | snap_lines; }
+latest_snapshot() { snapshot_listing | sort | tail -1 | awk '{print $2}'; }
+snap_time() { awk -v id="$2" '$2 == id { print $1 }' <<< "$1"; }
+
+# The stacks whose state in a snapshot is not the newest trusted log entry for
+# that stack at the snapshot's time: an unlogged hash is an edit, an older
+# logged hash is a rollback. Unreadable digests count as changed.
+# usage: changed_in <snapshot> <snapshot time>
+changed_in() {
+  local snap="$1" t="$2" d s expect bad=()
+  if [ -z "$t" ] || ! d=$(state_digests "$snap"); then echo "network app"; return; fi
+  for s in network app; do
+    expect=$(ledger_latest "$s" "$t" | awk '{print $2}')
+    [ -n "$expect" ] && [ "$(awk -v st="$s" '$1 == st { print $2 }' <<< "$d")" = "$expect" ] || bad+=("$s")
+  done
+  echo "${bad[*]:-}"
+}
+
+# Plakar keeps a local cache that grows with every snapshot (hundreds of MB over
+# a long run). The drill clears it before each run, outside the timed steps, so
+# every timed command starts with a cold cache.
+clear_plakar_cache() {
+  pkill -f -- "-cachedir $XDG_CACHE_HOME/plakar cached" 2>/dev/null || true
+  rm -rf "$XDG_CACHE_HOME/plakar"
+}
+newest_good() { bash "$ROOT/scripts/detect.sh" | tail -1 | jq -r .last_good; }

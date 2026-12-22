@@ -4,7 +4,7 @@
 # serial and SHA-256 with the snapshot. Then put the exact bytes back.
 # Writes results/state-push-check.json.
 source "$(dirname "$0")/env.sh"
-snap=$(pk at "$STORE" ls -name tfstate-and-ci | sort | tail -1 | awk '{print $2}')
+snap=$(newest_good)
 rst=$(mktemp -d /dev/shm/push-check.XXXXXX); trap 'rm -rf "$rst"' EXIT
 pk at "$STORE" restore -to "$rst" "$snap:$STAGE/state" >/dev/null
 f=$(find "$rst" -name app.tfstate)

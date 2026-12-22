@@ -10,7 +10,7 @@ canary=$(cat "$WORK/secrets/canary")
 password=$($TF -chdir="$ROOT/stacks/app" state pull | jq -r '.resources[] | select(.type=="random_password") | .instances[] | select(.index_key=="orders") | .attributes.result')
 tmpd=$(mktemp -d /dev/shm/plaintext-control.XXXXXX); trap 'rm -rf "$tmpd"' EXIT
 plain="$tmpd/store"
-snap=$(pk at "$STORE" ls -name tfstate-and-ci | sort | tail -1 | awk '{print $2}')
+snap=$(latest_snapshot)
 PLAKAR_INSECURE_PLAINTEXT=1 plakar at "$plain" create -plaintext >/dev/null 2>&1
 PLAKAR_INSECURE_PLAINTEXT=1 pk at "$STORE" sync "$snap" to "$plain" >/dev/null 2>&1 || true
 hits() { grep -r -a -l -F -e "$2" "$1" 2>/dev/null | wc -l; }

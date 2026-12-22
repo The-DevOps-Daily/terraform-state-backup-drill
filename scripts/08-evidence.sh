@@ -4,7 +4,7 @@
 # Writes results/evidence/delete-plans-summary.txt, session.txt and copies-check.txt.
 source "$(dirname "$0")/env.sh"
 ev="$ROOT/results/evidence"; mkdir -p "$ev"
-snap=$(pk at "$STORE" ls -name tfstate-and-ci | sort | tail -1 | awk '{print $2}')
+snap=$(newest_good)
 bash "$ROOT/scripts/break.sh" delete > /dev/null
 plan_summary() {
   gen=$(cat "$WORK/generation-$1")
@@ -32,6 +32,6 @@ cat "$ev/delete-plans-summary.txt" "$ev/session.txt"
   echo "\$ plakar version"; plakar version 2>&1 | grep plakar/
   echo "\$ plakar at <primary> sync to @offsite   # second time"; pk at "$STORE" sync to @offsite </dev/null 2>&1 | grep -E 'completed|synchroniz' | tail -1
   echo "\$ plakar at <ptar> check"; out=$(pk at "$PTAR" check 2>&1 || true)
-  echo "snapshots in ptar: $(pk at "$PTAR" ls | wc -l), lines with OK: $(grep -c 'OK' <<< "$out"), lines with KO: $(grep -c 'KO' <<< "$out")"
+  echo "snapshots in ptar: $(pk at "$PTAR" ls | snap_lines | wc -l), lines with OK: $(grep -c 'OK' <<< "$out"), lines with KO: $(grep -c 'KO' <<< "$out")"
 } > "$ev/copies-check.txt"
 cat "$ev/copies-check.txt"

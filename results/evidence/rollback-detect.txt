@@ -1,13 +1,13 @@
-== not what the apply job last wrote: app (plakar diff 15e9efaf b983cb9a)
---- 15e9efaf:/dev/shm/tfstate-backup-stage/state/app.tfstate
-+++ b983cb9a:/dev/shm/tfstate-backup-stage/state/app.tfstate
+== not what the apply job last wrote: app (plakar diff ba8cefa0 5984edb0)
+--- ba8cefa0:/dev/shm/tfstate-backup-stage/state/app.tfstate
++++ 5984edb0:/dev/shm/tfstate-backup-stage/state/app.tfstate
 @@ -1,7 +1,7 @@
  {
    "version": 4,
    "terraform_version": "1.15.8",
--  "serial": 25,
+-  "serial": 13,
 +  "serial": 2,
-   "lineage": "e276a977-d7a5-0ab9-ed3a-351236dacc1b",
+   "lineage": "6a741ffc-b3f3-5e91-15f4-849509b10745",
    "outputs": {
      "db_password_ids": {
 @@ -311,7 +311,7 @@
@@ -28,19 +28,19 @@
                },
                "type": [
                  "object",
-@@ -1392,7 +1392,7 @@
+@@ -828,7 +828,7 @@
                  "endpoint": "svc-0000.internal.test",
-                 "image": "registry.internal.test/app-0024:1.3",
-                 "name": "app-0024",
+                 "image": "registry.internal.test/app-0012:1.5",
+                 "name": "app-0012",
 -                "replicas": 3
 +                "replicas": 2
                },
                "type": [
                  "object",
-@@ -1409,7 +1409,7 @@
+@@ -845,7 +845,7 @@
                  "endpoint": "svc-0000.internal.test",
-                 "image": "registry.internal.test/app-0024:1.3",
-                 "name": "app-0024",
+                 "image": "registry.internal.test/app-0012:1.5",
+                 "name": "app-0012",
 -                "replicas": 3
 +                "replicas": 2
                },
@@ -64,19 +64,19 @@
                },
                "type": [
                  "object",
-@@ -5951,7 +5951,7 @@
+@@ -5387,7 +5387,7 @@
                  "endpoint": "svc-0000.internal.test",
-                 "image": "registry.internal.test/app-0121:1.2",
-                 "name": "app-0121",
+                 "image": "registry.internal.test/app-0109:1.4",
+                 "name": "app-0109",
 -                "replicas": 3
 +                "replicas": 2
                },
                "type": [
                  "object",
-@@ -5968,7 +5968,7 @@
+@@ -5404,7 +5404,7 @@
                  "endpoint": "svc-0000.internal.test",
-                 "image": "registry.internal.test/app-0121:1.2",
-                 "name": "app-0121",
+                 "image": "registry.internal.test/app-0109:1.4",
+                 "name": "app-0109",
 -                "replicas": 3
 +                "replicas": 2
                },
@@ -100,19 +100,19 @@
                },
                "type": [
                  "object",
-@@ -10510,7 +10510,7 @@
+@@ -9946,7 +9946,7 @@
                  "endpoint": "svc-0000.internal.test",
-                 "image": "registry.internal.test/app-0218:1.1",
-                 "name": "app-0218",
+                 "image": "registry.internal.test/app-0206:1.3",
+                 "name": "app-0206",
 -                "replicas": 3
 +                "replicas": 2
                },
                "type": [
                  "object",
-@@ -10527,7 +10527,7 @@
+@@ -9963,7 +9963,7 @@
                  "endpoint": "svc-0000.internal.test",
-                 "image": "registry.internal.test/app-0218:1.1",
-                 "name": "app-0218",
+                 "image": "registry.internal.test/app-0206:1.3",
+                 "name": "app-0206",
 -                "replicas": 3
 +                "replicas": 2
                },
@@ -136,19 +136,19 @@
                },
                "type": [
                  "object",
-@@ -15069,7 +15069,7 @@
+@@ -14505,7 +14505,7 @@
                  "endpoint": "svc-0000.internal.test",
-                 "image": "registry.internal.test/app-0315:1.0",
-                 "name": "app-0315",
+                 "image": "registry.internal.test/app-0303:1.2",
+                 "name": "app-0303",
 -                "replicas": 3
 +                "replicas": 2
                },
                "type": [
                  "object",
-@@ -15086,7 +15086,7 @@
+@@ -14522,7 +14522,7 @@
                  "endpoint": "svc-0000.internal.test",
-                 "image": "registry.internal.test/app-0315:1.0",
-                 "name": "app-0315",
+                 "image": "registry.internal.test/app-0303:1.2",
+                 "name": "app-0303",
 -                "replicas": 3
 +                "replicas": 2
                },
@@ -172,19 +172,19 @@
                },
                "type": [
                  "object",
-@@ -19628,7 +19628,7 @@
+@@ -19064,7 +19064,7 @@
                  "endpoint": "svc-0000.internal.test",
-                 "image": "registry.internal.test/app-0412:1.6",
-                 "name": "app-0412",
+                 "image": "registry.internal.test/app-0400:1.1",
+                 "name": "app-0400",
 -                "replicas": 3
 +                "replicas": 2
                },
                "type": [
                  "object",
-@@ -19645,7 +19645,7 @@
+@@ -19081,7 +19081,7 @@
                  "endpoint": "svc-0000.internal.test",
-                 "image": "registry.internal.test/app-0412:1.6",
-                 "name": "app-0412",
+                 "image": "registry.internal.test/app-0400:1.1",
+                 "name": "app-0400",
 -                "replicas": 3
 +                "replicas": 2
                },
@@ -208,19 +208,19 @@
                },
                "type": [
                  "object",
-@@ -24187,7 +24187,7 @@
+@@ -23623,7 +23623,7 @@
                  "endpoint": "svc-0000.internal.test",
-                 "image": "registry.internal.test/app-0509:1.5",
-                 "name": "app-0509",
+                 "image": "registry.internal.test/app-0497:1.0",
+                 "name": "app-0497",
 -                "replicas": 3
 +                "replicas": 2
                },
                "type": [
                  "object",
-@@ -24204,7 +24204,7 @@
+@@ -23640,7 +23640,7 @@
                  "endpoint": "svc-0000.internal.test",
-                 "image": "registry.internal.test/app-0509:1.5",
-                 "name": "app-0509",
+                 "image": "registry.internal.test/app-0497:1.0",
+                 "name": "app-0497",
 -                "replicas": 3
 +                "replicas": 2
                },
@@ -244,19 +244,19 @@
                },
                "type": [
                  "object",
-@@ -28746,7 +28746,7 @@
+@@ -28182,7 +28182,7 @@
                  "endpoint": "svc-0000.internal.test",
-                 "image": "registry.internal.test/app-0606:1.4",
-                 "name": "app-0606",
+                 "image": "registry.internal.test/app-0594:1.6",
+                 "name": "app-0594",
 -                "replicas": 3
 +                "replicas": 2
                },
                "type": [
                  "object",
-@@ -28763,7 +28763,7 @@
+@@ -28199,7 +28199,7 @@
                  "endpoint": "svc-0000.internal.test",
-                 "image": "registry.internal.test/app-0606:1.4",
-                 "name": "app-0606",
+                 "image": "registry.internal.test/app-0594:1.6",
+                 "name": "app-0594",
 -                "replicas": 3
 +                "replicas": 2
                },
@@ -280,19 +280,19 @@
                },
                "type": [
                  "object",
-@@ -33305,7 +33305,7 @@
+@@ -32741,7 +32741,7 @@
                  "endpoint": "svc-0000.internal.test",
-                 "image": "registry.internal.test/app-0703:1.3",
-                 "name": "app-0703",
+                 "image": "registry.internal.test/app-0691:1.5",
+                 "name": "app-0691",
 -                "replicas": 3
 +                "replicas": 2
                },
                "type": [
                  "object",
-@@ -33322,7 +33322,7 @@
+@@ -32758,7 +32758,7 @@
                  "endpoint": "svc-0000.internal.test",
-                 "image": "registry.internal.test/app-0703:1.3",
-                 "name": "app-0703",
+                 "image": "registry.internal.test/app-0691:1.5",
+                 "name": "app-0691",
 -                "replicas": 3
 +                "replicas": 2
                },
@@ -316,19 +316,19 @@
                },
                "type": [
                  "object",
-@@ -37864,7 +37864,7 @@
+@@ -37300,7 +37300,7 @@
                  "endpoint": "svc-0000.internal.test",
-                 "image": "registry.internal.test/app-0800:1.2",
-                 "name": "app-0800",
+                 "image": "registry.internal.test/app-0788:1.4",
+                 "name": "app-0788",
 -                "replicas": 3
 +                "replicas": 2
                },
                "type": [
                  "object",
-@@ -37881,7 +37881,7 @@
+@@ -37317,7 +37317,7 @@
                  "endpoint": "svc-0000.internal.test",
-                 "image": "registry.internal.test/app-0800:1.2",
-                 "name": "app-0800",
+                 "image": "registry.internal.test/app-0788:1.4",
+                 "name": "app-0788",
 -                "replicas": 3
 +                "replicas": 2
                },
@@ -352,22 +352,22 @@
                },
                "type": [
                  "object",
-@@ -42423,7 +42423,7 @@
+@@ -41859,7 +41859,7 @@
                  "endpoint": "svc-0000.internal.test",
-                 "image": "registry.internal.test/app-0897:1.1",
-                 "name": "app-0897",
+                 "image": "registry.internal.test/app-0885:1.3",
+                 "name": "app-0885",
 -                "replicas": 3
 +                "replicas": 2
                },
                "type": [
                  "object",
-@@ -42440,7 +42440,7 @@
+@@ -41876,7 +41876,7 @@
                  "endpoint": "svc-0000.internal.test",
-                 "image": "registry.internal.test/app-0897:1.1",
-                 "name": "app-0897",
+                 "image": "registry.internal.test/app-0885:1.3",
+                 "name": "app-0885",
 -                "replicas": 3
 +                "replicas": 2
                },
                "type": [
                  "object",
-{"latest":"b983cb9a","latest_ok":false,"changed":["app"],"last_good":"15e9efaf"}
+{"latest":"5984edb0","latest_ok":false,"changed":["app"],"last_good":"ba8cefa0"}

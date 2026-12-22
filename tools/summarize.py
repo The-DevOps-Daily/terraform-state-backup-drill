@@ -101,7 +101,10 @@ def main():
         rb = [d for d in drills if d["scenario"] == "rollback"]
         rb_flagged = sum(d["detected"] == ["app"] for d in rb)
         out["drills"]["rollback"]["app_flagged"] = rb_flagged
+        refused = sum(d.get("bad_snapshot_restore_refused") is True for d in tam + rb)
+        out["drills"]["bad_snapshot_restore_refused"] = refused
         lines += ["", f"Tamper runs where the detector flagged both changed states: {flagged} of {len(tam)}.",
+                  f"Tamper and rollback runs where restore.sh refused the snapshot holding the bad state: {refused} of {len(tam) + len(rb)}.",
                   f"Rollback runs where the detector flagged exactly the app state: {rb_flagged} of {len(rb)}.", ""]
 
     off = jl("offline.jsonl")

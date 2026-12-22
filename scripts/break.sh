@@ -29,7 +29,7 @@ case "$1" in
     # App (S3 object): put back a genuine older state, one the apply job did
     # write, from the first scheduled backup. An attacker would use an old
     # object version or a copy they kept; we take it from Plakar for the demo.
-    old=$(pk at "$STORE" ls -name tfstate-and-ci | sort | sed -n 2p | awk '{print $2}')
+    old=$(snapshot_listing | sort | sed -n 2p | awk '{print $2}')
     dir=$(mktemp -d /dev/shm/rollback.XXXXXX); trap 'rm -rf "$dir"' EXIT
     pk at "$STORE" restore -to "$dir" "$old:$STAGE/state" >/dev/null
     s3 put-object --bucket tfstate --key app/terraform.tfstate --body "$(find "$dir" -name app.tfstate)" >/dev/null

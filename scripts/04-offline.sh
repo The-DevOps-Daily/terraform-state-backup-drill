@@ -17,17 +17,18 @@ rm -f "$PTAR"
 [ -s "$PTAR" ] || { echo "ptar failed" >&2; exit 1; }
 printf '{"step":"copies","sync_ms":%d,"ptar_ms":%d,"primary_bytes":%d,"offsite_bytes":%d,"ptar_bytes":%d,"snapshots":%d}\n' \
   $((t1 - t0)) $((t2 - t1)) "$(du -sb "$STORE" | cut -f1)" "$(du -sb "$OFFSITE" | cut -f1)" "$(stat -c %s "$PTAR")" \
-  "$(pk at "$STORE" ls | wc -l)" | tee -a "$out"
+  "$(pk at "$STORE" ls | snap_lines | wc -l)" | tee -a "$out"
 primary="$STORE"
 mv "$primary" "$primary.gone"      # the primary store is lost too
 trap 'mv "$primary.gone" "$primary" 2>/dev/null || true' EXIT
 for r in $(seq 1 "$runs"); do
   for copy in offsite ptar; do
     src="$OFFSITE"; [ "$copy" = ptar ] && src="$PTAR"
+    clear_plakar_cache
     bash "$ROOT/scripts/break.sh" delete >/dev/null
     bash "$ROOT/scripts/break.sh" wipe >/dev/null
     t0=$(now_ms)
-    snap=$(STORE="$src" pk at "$src" ls -name tfstate-and-ci | sort | tail -1 | awk '{print $2}')
+    snap=$(STORE="$src" newest_good)   # newest snapshot that matches the apply log
     STORE="$src" bash "$ROOT/scripts/restore.sh" "$snap" states >/dev/null
     STORE="$src" bash "$ROOT/scripts/restore.sh" "$snap" ci >/dev/null
     t1=$(now_ms)

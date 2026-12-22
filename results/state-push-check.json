@@ -1,0 +1,10 @@
+{
+  "snapshot": "cc73fed8",
+  "terraform_version": "1.15.8",
+  "snapshot_lineage": "6a741ffc-b3f3-5e91-15f4-849509b10745",
+  "pushed_lineage": "6fa43d21-d8fb-7b20-b95f-7bece6fc59f9",
+  "snapshot_serial": 23,
+  "pushed_serial": 1,
+  "resources_and_outputs_identical": true,
+  "sha256_identical": false
+}

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # The whole experiment from a clean slate, in order. About 1.5 hours on a Raspberry Pi 4.
+# Keeps .work/ under about 200 MB.
 source "$(dirname "$0")/env.sh"
 S="$ROOT/scripts"
 bash "$S/99-clean.sh"
@@ -13,11 +14,14 @@ rm -rf "$ROOT/results"; mkdir -p "$ROOT/results"
 } > "$ROOT/results/versions.txt"
 bash "$S/01-up.sh"
 bash "$S/backup.sh" initial
-bash "$S/02-schedule.sh" "${CYCLES:-24}" 1
-bash "$S/03-drill.sh" "${ROUNDS:-10}"
+bash "$S/02-schedule.sh" "${CYCLES:-12}" 1
+bash "$S/03-drill.sh" "${ROUNDS:-8}"
+bash "$S/03b-fresh-store.sh" 10
 bash "$S/04-offline.sh" "${OFFLINE_RUNS:-5}"
+clear_plakar_cache
 bash "$S/05-open-cost.sh"
 bash "$S/06-grep-secrets.sh"
 bash "$S/07-state-push-check.sh"
 bash "$S/08-evidence.sh"
+clear_plakar_cache
 python3 "$ROOT/tools/summarize.py"

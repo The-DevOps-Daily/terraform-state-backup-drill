@@ -8,6 +8,7 @@ n="${1:-24}"; first="${2:-1}"
 mkdir -p "$ROOT/results"
 out="$ROOT/results/schedule.jsonl"
 for g in $(seq "$first" $((first + n - 1))); do
+  clear_plakar_cache
   t0=$(now_ms)
   bash "$ROOT/scripts/apply.sh" network "$g" >/dev/null
   bash "$ROOT/scripts/apply.sh" app "$g" >/dev/null

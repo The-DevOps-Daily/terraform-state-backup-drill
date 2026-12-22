@@ -1,0 +1,7 @@
+== network plan, both states deleted
+Plan: 601 to add, 0 to change, 0 to destroy.
+== app plan, both states deleted
+Error: Unable to find remote state
+Plan: 3 to add, 0 to change, 0 to destroy.
+== app plan, only the app state (S3) deleted
+Plan: 904 to add, 0 to change, 0 to destroy.

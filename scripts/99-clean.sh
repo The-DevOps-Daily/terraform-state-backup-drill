@@ -3,5 +3,5 @@
 source "$(dirname "$0")/env.sh"
 bash "$ROOT/scripts/s3-down.sh"
 sleep 2
-rm -rf "$WORK" "$STAGE" "$ROOT"/stacks/*/terraform.tfstate* "$ROOT"/stacks/*/.terraform
+rm -rf "$WORK" "$STAGE" "$XDG_CACHE_HOME" "$ROOT"/stacks/*/terraform.tfstate* "$ROOT"/stacks/*/.terraform
 echo "clean"

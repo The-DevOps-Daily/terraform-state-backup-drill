@@ -1,0 +1,6 @@
+$ plakar version
+plakar/v1.1.8
+$ plakar at <primary> sync to @offsite   # second time
+info: sync: synchronization from localhost to localhost completed: 0 snapshots synchronized
+$ plakar at <ptar> check
+snapshots in ptar: 10, lines with OK: 120, lines with KO: 0

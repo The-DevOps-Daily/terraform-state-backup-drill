@@ -67,7 +67,8 @@ You need Terraform (we used 1.15.8 and did not download a new one), the AWS CLI,
 The first full run (commit `029a489`) had checks that could fail open, found in a review of
 the scripts. A second run (commit `af75069`) fixed those; a further review found that
 `restore.sh` logged any restored state as trusted, so restoring an edited snapshot would have
-laundered it into the apply log. All results in `results/` come from a third full run with
+laundered it into the apply log. A third run was stopped when Plakar's cache crossed our disk
+cap. All results in `results/` come from the final full run (code stamp `3ff1b42b049d`) with
 every fix:
 
 - `detect.sh` accepted a state if its hash appeared anywhere in the apply log, so a rollback to

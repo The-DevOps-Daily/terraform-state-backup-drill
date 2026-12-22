@@ -32,9 +32,13 @@ def load():
 
 
 def save(rows):
-    os.makedirs(os.path.dirname(STORE), exist_ok=True)
+    # The store holds secrets: owner-only directory and file.
+    os.makedirs(os.path.dirname(STORE), mode=0o700, exist_ok=True)
     tmp = STORE + ".tmp"
-    with open(tmp, "w") as f:
+    if os.path.exists(tmp):
+        os.unlink(tmp)
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w") as f:
         json.dump(rows, f, indent=1, sort_keys=True)
     os.replace(tmp, STORE)
 

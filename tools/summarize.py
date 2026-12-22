@@ -37,9 +37,9 @@ def fmt(st):
 def passed(ver, scenario):
     if ver.get("plakar_check") != "OK":
         return False
-    if scenario in ("delete", "tamper", "total-loss"):
+    if scenario in ("delete", "tamper", "rollback", "total-loss"):
         for st in ("network", "app"):
-            if not (ver.get(f"{st}_sha256_match") and ver.get(f"{st}_in_apply_log") and ver.get(f"{st}_plan_exit") == 0):
+            if not (ver.get(f"{st}_sha256_match") and ver.get(f"{st}_matches_apply_log") and ver.get(f"{st}_plan_exit") == 0):
                 return False
     if scenario in ("wipe", "total-loss"):
         if not ver.get("ci_sha256_match"):
@@ -85,7 +85,7 @@ def main():
         lines += ["## Drills", "", f'Code stamp `{out["drill_stamp"]}`. Seconds, median (min-max).', "",
                   "| Scenario | Runs | All checks passed | Restored the expected snapshot | Detect | Restore | Verify |",
                   "|---|---|---|---|---|---|---|"]
-        for sc in ("delete", "tamper", "wipe"):
+        for sc in ("delete", "tamper", "rollback", "wipe"):
             rows = [d for d in drills if d["scenario"] == sc]
             ok = sum(passed(d["verify"], sc) for d in rows)
             right = sum(d["restored_from"] == d["expected_good"] for d in rows)
@@ -98,7 +98,11 @@ def main():
         tam = [d for d in drills if d["scenario"] == "tamper"]
         flagged = sum(sorted(d["detected"]) == ["app", "network"] for d in tam)
         out["drills"]["tamper"]["both_states_flagged"] = flagged
-        lines += ["", f"Tamper runs where the detector flagged both changed states: {flagged} of {len(tam)}.", ""]
+        rb = [d for d in drills if d["scenario"] == "rollback"]
+        rb_flagged = sum(d["detected"] == ["app"] for d in rb)
+        out["drills"]["rollback"]["app_flagged"] = rb_flagged
+        lines += ["", f"Tamper runs where the detector flagged both changed states: {flagged} of {len(tam)}.",
+                  f"Rollback runs where the detector flagged exactly the app state: {rb_flagged} of {len(rb)}.", ""]
 
     off = jl("offline.jsonl")
     if off:

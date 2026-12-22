@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Break, detect, restore, verify. Rounds of delete -> tamper -> wipe, timed.
+# Break, detect, restore, verify. Rounds of delete -> tamper -> rollback -> wipe, timed.
 # Appends one JSON line per run to results/drills.jsonl, stamped with a hash
 # of the code so the summary refuses to mix runs from different code.
 # usage: 03-drill.sh <rounds>
@@ -17,16 +17,16 @@ plans() {  # save what Terraform would do right now (evidence, first round only)
   done
 }
 for r in $(seq 1 "$rounds"); do
-  for sc in delete tamper wipe; do
+  for sc in delete tamper rollback wipe; do
     good=$(latest)
     bash "$ROOT/scripts/break.sh" "$sc" >/dev/null
     [ "$r" = 1 ] && [ "$sc" != wipe ] && plans "$sc"
     # Detect: the next scheduled backup runs.
     t0=$(now_ms); set +e
     bash "$ROOT/scripts/backup.sh" scheduled > "$WORK/drill-backup.log" 2>&1; brc=$?; set -e
-    if [ "$sc" = tamper ]; then
+    if [ "$sc" = tamper ] || [ "$sc" = rollback ]; then
       bash "$ROOT/scripts/detect.sh" > "$WORK/drill-detect.log" 2>&1
-      [ "$r" = 1 ] && redact < "$WORK/drill-detect.log" > "$ev/tamper-detect.txt"
+      [ "$r" = 1 ] && redact < "$WORK/drill-detect.log" > "$ev/$sc-detect.txt"
       det=$(tail -1 "$WORK/drill-detect.log"); src=$(echo "$det" | jq -r .last_good)
       found=$(echo "$det" | jq -c .changed)
     else
@@ -36,7 +36,7 @@ for r in $(seq 1 "$rounds"); do
     t1=$(now_ms)
     case "$sc" in
       delete) bash "$ROOT/scripts/restore.sh" "$src" states > /dev/null ;;
-      tamper) bash "$ROOT/scripts/restore.sh" "$src" states > /dev/null ;;
+      tamper|rollback) bash "$ROOT/scripts/restore.sh" "$src" states > /dev/null ;;
       wipe)   bash "$ROOT/scripts/restore.sh" "$src" ci > /dev/null ;;
     esac
     t2=$(now_ms)

@@ -1,5 +1,6 @@
 # Sourced by every script. Everything lives under the repo: no global state.
 set -euo pipefail
+umask 077   # every file the demo writes (stores, states, secrets) is private
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WORK="$ROOT/.work"
 export PATH="$ROOT/.tools/bin:$PATH"
@@ -40,4 +41,20 @@ CI_STORE="$WORK/ci-store/variables.json"
 LEDGER="$WORK/ci-log/applies.log"     # what the CI apply job recorded
 
 pk() { plakar -keyfile "$PASSFILE" "$@"; }
+
+# The newest apply-log entry for a stack at or before a UTC time (default: now).
+# Prints "<serial> <sha256>". Log lines: time, stack, serial, sha256[, note].
+ledger_latest() {
+  awk -F'\t' -v st="$1" -v t="${2:-9999}" '$2 == st && $1 <= t { s = $3; h = $4 } END { if (h != "") print s, h }' "$LEDGER"
+}
+
+# Digests of the two state files in a snapshot, as "network <sha>" and
+# "app <sha>". Fails if plakar fails or a line is missing or malformed.
+state_digests() {
+  local out
+  out=$(pk at "$STORE" digest "$1:$STAGE/state/network.tfstate" "$1:$STAGE/state/app.tfstate") || return 1
+  out=$(sed -nE 's|^SHA256 \(.*/(network\|app)\.tfstate\) = ([0-9a-f]{64})$|\1 \2|p' <<< "$out")
+  [ "$(grep -c '^network ' <<< "$out")" = 1 ] && [ "$(grep -c '^app ' <<< "$out")" = 1 ] || return 1
+  echo "$out"
+}
 now_ms() { date +%s%3N; }

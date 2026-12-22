@@ -5,7 +5,7 @@
 # Writes results/state-push-check.json.
 source "$(dirname "$0")/env.sh"
 snap=$(pk at "$STORE" ls -name tfstate-and-ci | sort | tail -1 | awk '{print $2}')
-rst=/dev/shm/push-check; rm -rf "$rst"; mkdir -p "$rst"; trap 'rm -rf "$rst"' EXIT
+rst=$(mktemp -d /dev/shm/push-check.XXXXXX); trap 'rm -rf "$rst"' EXIT
 pk at "$STORE" restore -to "$rst" "$snap:$STAGE/state" >/dev/null
 f=$(find "$rst" -name app.tfstate)
 s3 delete-object --bucket tfstate --key app/terraform.tfstate >/dev/null

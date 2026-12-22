@@ -5,15 +5,19 @@
 # usage: backup.sh [tag]   prints the snapshot id on the last line
 source "$(dirname "$0")/env.sh"
 tag="${1:-scheduled}"
-rm -rf "$STAGE"; mkdir -p "$STAGE/state" "$STAGE/ci" "$STAGE/config/network" "$STAGE/config/app"
-chmod 700 "$STAGE"
+# Fixed path so snapshots address files the same way every time. mkdir fails if
+# anything already sits there that we could not remove, so the job stops
+# instead of writing into a directory someone else made.
+rm -rf "$STAGE" 2>/dev/null || true
+mkdir -m 700 "$STAGE"
 trap 'rm -rf "$STAGE"' EXIT
+mkdir -p "$STAGE/state" "$STAGE/ci" "$STAGE/config/network" "$STAGE/config/app"
 $TF -chdir="$ROOT/stacks/network" state pull > "$STAGE/state/network.tfstate"
 $TF -chdir="$ROOT/stacks/app" state pull > "$STAGE/state/app.tfstate"
 CI_STORE="$CI_STORE" python3 "$ROOT/tools/ci_vars.py" export > "$STAGE/ci/variables.json"
 # Guards: never replace a good history with an empty state or an empty store.
 for s in network app; do
-  n=$(jq '.resources | length' "$STAGE/state/$s.tfstate" 2>/dev/null || echo 0)
+  n=$(jq '.resources | length' "$STAGE/state/$s.tfstate" 2>/dev/null || true); n=${n:-0}
   [ "$n" -gt 0 ] || { echo "REFUSED: $s state is empty or missing" >&2; exit 3; }
 done
 n=$(jq length "$STAGE/ci/variables.json")

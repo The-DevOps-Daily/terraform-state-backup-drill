@@ -57,7 +57,9 @@ ledger_latest() {
   awk -F'\t' -v st="$1" -v t="${2:-9999}" '$2 == st && $1 <= t && ($5 == "" || $5 ~ /^rollback-restore:/) { s = $3; h = $4 } END { if (h != "") print s, h }' "$LEDGER"
 }
 
-# Hide generated secret values in diffs and logs before they are written anywhere.
+# Hide the secret values this demo's states hold (random_password result and
+# bcrypt_hash) in diffs and logs. Other providers have other sensitive fields:
+# extend the pattern for your own resources.
 redact_secrets() { sed -E 's/("(result|bcrypt_hash)": ")[^"]+"/\1<redacted>"/g'; }
 
 # Digests of the two state files in a snapshot, as "network <sha>" and

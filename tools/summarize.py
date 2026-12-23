@@ -81,6 +81,8 @@ def main():
         ]
 
     drills = jl("drills.jsonl")
+    if not drills:
+        PROBLEMS.append("no drill results")
     if drills:
         stamps = {d["stamp"] for d in drills}
         if len(stamps) != 1:
@@ -135,6 +137,11 @@ def main():
                   "Live data and primary store lost (both states, the CI store, the primary Plakar store), restored from each copy:", "",
                   "| Copy | Runs | All checks passed | Restore | Verify |", "|---|---|---|---|---|"]
         out["total_loss"] = {}
+        loss = [o for o in off if o["step"] == "total-loss"]
+        if len({o["copy"] for o in loss}) != 2 or len({sum(o["copy"] == c for o in loss) for c in ("offsite", "ptar")}) != 1:
+            PROBLEMS.append("offline runs are missing a copy or have uneven counts")
+        if len({o["snapshot"] for o in loss}) != 1:
+            PROBLEMS.append("offline runs restored different snapshots")
         for c in ("offsite", "ptar"):
             rows = [o for o in off if o.get("copy") == c]
             ok = sum(passed(o["verify"], "total-loss") and o.get("verify_exit") == 0 for o in rows)

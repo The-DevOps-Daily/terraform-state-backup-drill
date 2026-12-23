@@ -11,17 +11,25 @@ password=$($TF -chdir="$ROOT/stacks/app" state pull | jq -r '.resources[] | sele
 tmpd=$(mktemp -d /dev/shm/plaintext-control.XXXXXX); trap 'rm -rf "$tmpd"' EXIT
 plain="$tmpd/store"
 snap=$(latest_snapshot)
+[ -n "$snap" ] || { echo "no snapshot" >&2; exit 1; }
 [ -n "$password" ] && [ "$password" != null ] && [ -n "$canary" ] || { echo "missing search values" >&2; exit 1; }
 PLAKAR_INSECURE_PLAINTEXT=1 plakar at "$plain" create -plaintext >/dev/null 2>&1
 # The control must hold the snapshot, or a zero there would mean nothing.
 PLAKAR_INSECURE_PLAINTEXT=1 pk at "$STORE" sync "$snap" to "$plain" </dev/null >/dev/null 2>&1
-[ "$(PLAKAR_INSECURE_PLAINTEXT=1 plakar at "$plain" ls | snap_lines | wc -l)" -ge 1 ] || { echo "control sync failed" >&2; exit 1; }
-hits() {  # files under $1 containing $2; a read error fails the script instead of counting 0
-  [ -e "$1" ] || { echo "missing $1" >&2; exit 1; }
+PLAKAR_INSECURE_PLAINTEXT=1 plakar at "$plain" ls | snap_lines | awk '{print $2}' | grep -qx "$snap" || { echo "control sync failed" >&2; exit 1; }
+hits() {  # files under $1 containing $2; a read error ends the script instead of counting 0
+  [ -e "$1" ] || { echo "missing $1" >&2; return 1; }
   local out rc=0; out=$(grep -r -a -l -F -e "$2" "$1") || rc=$?
-  [ "$rc" -le 1 ] || { echo "grep failed on $1" >&2; exit 1; }
+  [ "$rc" -le 1 ] || { echo "grep failed on $1" >&2; return 1; }
   grep -c . <<< "$out" || true
 }
+# Count first, in plain assignments, so a failure stops the script under set -e.
+declare -A pw cn
+for loc in "ci_store:$WORK/ci-store" "plakar_primary:$STORE" "plakar_offsite:$OFFSITE" "ptar:$PTAR" "plaintext_plakar_control:$plain"; do
+  name="${loc%%:*}"; path="${loc#*:}"
+  n=$(hits "$path" "$password"); pw[$name]=$n
+  n=$(hits "$path" "$canary"); cn[$name]=$n
+done
 {
   echo "{"
   # Anyone holding the bucket credentials reads the state object as JSON.
@@ -30,10 +38,8 @@ hits() {  # files under $1 containing $2; a read error fails the script instead 
   printf '  "%s": {"password_readable": %s, "canary_readable": %s},\n' "s3_state_object_via_api" \
     "$( [ "$(grep -cF -e "$password" <<< "$obj")" -gt 0 ] && echo true || echo false)" \
     "$( [ "$(grep -cF -e "$canary" <<< "$obj")" -gt 0 ] && echo true || echo false)"
-  for loc in "ci_store:$WORK/ci-store" "plakar_primary:$STORE" \
-             "plakar_offsite:$OFFSITE" "ptar:$PTAR" "plaintext_plakar_control:$plain"; do
-    name="${loc%%:*}"; path="${loc#*:}"
-    printf '  "%s": {"files_with_password": %d, "files_with_canary": %d},\n' "$name" "$(hits "$path" "$password")" "$(hits "$path" "$canary")"
+  for name in ci_store plakar_primary plakar_offsite ptar plaintext_plakar_control; do
+    printf '  "%s": {"files_with_password": %d, "files_with_canary": %d},\n' "$name" "${pw[$name]}" "${cn[$name]}"
   done
   printf '  "snapshot": "%s"\n}\n' "$snap"
 } | tee "$ROOT/results/secrets-grep.json"

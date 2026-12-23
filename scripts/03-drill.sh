@@ -36,8 +36,9 @@ for r in $(seq 1 "$rounds"); do
     # Untimed: restoring the snapshot that holds the edited state must be refused.
     refused=null
     if [ "$sc" = tamper ] || [ "$sc" = rollback ]; then
-      set +e; bash "$ROOT/scripts/restore.sh" "$(jq -r .latest <<< "$det")" states > /dev/null 2>&1; rrc=$?; set -e
-      refused=$([ "$rrc" = 4 ] && echo true || echo false)
+      set +e; why=$(bash "$ROOT/scripts/restore.sh" "$(jq -r .latest <<< "$det")" states 2>&1 >/dev/null); rrc=$?; set -e
+      # Exit 4 with the baseline message: refused by the guard, not by a read error.
+      refused=$([ "$rrc" = 4 ] && grep -q 'is not the current baseline' <<< "$why" && echo true || echo false)
     fi
     t1=$(now_ms)
     case "$sc" in

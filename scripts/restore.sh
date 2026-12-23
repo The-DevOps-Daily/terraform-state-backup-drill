@@ -8,32 +8,33 @@
 #               "rollback-restore:<snapshot>" and becomes the new baseline.
 #  --untrusted  restore anyway; logged as "untrusted-restore:", which the
 #               checks ignore, so detect.sh and verify.sh keep flagging it.
-# Refused restores exit 4 and write nothing. One `plakar restore` pulls the
+# Refused restores write nothing: exit 4 when the snapshot is not one we may
+# restore, exit 5 when it cannot be found or read. One `plakar restore` pulls the
 # files into a private tmpfs directory, then each goes back in its place: the
 # local state file, the S3 object, the CI store.
 # usage: restore.sh <snapshot> <states|ci> [--rollback|--untrusted]
 source "$(dirname "$0")/env.sh"
 snap="$1"; what="$2"; mode="${3:-}"
+case "$mode" in ""|--rollback|--untrusted) ;; *) echo "unknown option $mode" >&2; exit 2 ;; esac
+[ -z "$mode" ] || [ "$what" = states ] || { echo "$mode applies to state restores only" >&2; exit 2; }
 listing=$(snapshot_listing)
 t=$(snap_time "$listing" "$snap")
-[ -n "$t" ] || { echo "REFUSED: no snapshot $snap" >&2; exit 4; }
-if ! digests=$(state_digests "$snap"); then echo "REFUSED: cannot read digests of $snap" >&2; exit 4; fi
+[ -n "$t" ] || { echo "REFUSED: no snapshot $snap" >&2; exit 5; }
+if ! digests=$(state_digests "$snap"); then echo "REFUSED: cannot read digests of $snap" >&2; exit 5; fi
 off_baseline=""
 for s in network app; do
   want=$(ledger_latest "$s" | awk '{print $2}')
   [ -n "$want" ] && [ "$(awk -v st="$s" '$1 == st { print $2 }' <<< "$digests")" = "$want" ] || off_baseline+="$s "
 done
 note=""
-if [ -n "$off_baseline" ]; then
-  case "$mode" in
-    --rollback)
-      bad=$(changed_in "$snap" "$t")
-      [ -z "$bad" ] || { echo "REFUSED: $snap did not match the apply log at its own time ($bad)" >&2; exit 4; }
-      note="rollback-restore:$snap" ;;
-    --untrusted) note="untrusted-restore:$snap" ;;
-    *) echo "REFUSED: $snap is not the current baseline ($off_baseline); use --rollback for an older one" >&2; exit 4 ;;
-  esac
-fi
+case "$mode" in
+  --rollback)
+    bad=$(changed_in "$snap" "$t")
+    [ -z "$bad" ] || { echo "REFUSED: $snap did not match the apply log at its own time ($bad)" >&2; exit 4; }
+    note="rollback-restore:$snap" ;;
+  --untrusted) note="untrusted-restore:$snap" ;;
+  *) [ -z "$off_baseline" ] || { echo "REFUSED: $snap is not the current baseline ($off_baseline); use --rollback for an older one" >&2; exit 4; } ;;
+esac
 rst=$(mktemp -d /dev/shm/tfstate-restore.XXXXXX); trap 'rm -rf "$rst"' EXIT
 sub=state; [ "$what" = ci ] && sub=ci
 pk at "$STORE" restore -to "$rst" "$snap:$STAGE/$sub" >/dev/null

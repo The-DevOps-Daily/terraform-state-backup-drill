@@ -2,3 +2,4 @@
 .work/
 stacks/*/.terraform/
 stacks/*/terraform.tfstate*
+tools/__pycache__/

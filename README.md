@@ -94,6 +94,24 @@ results in `results/` come from the last full run, with every fix below:
   zero matches. Both fixed; it now also checks that the plaintext control store holds the
   snapshot.
 
+### Fixes after the final run
+
+A second review of the final code found five more ways a check could pass when it should not.
+These were fixed after the run, so the current scripts no longer hash to the results' code stamp.
+A smoke test (not a measured run) exercised each fix. None of them changes a recorded result:
+
+- `06-grep-secrets.sh` could print a count of 0 after a failed `grep`, because the failure
+  happened inside `printf`'s arguments. Counts are now taken in plain assignments first. It
+  also checks that the plaintext control holds the exact snapshot it searches.
+- `restore.sh` applied `--rollback` and `--untrusted` only when the snapshot was off the
+  baseline, and accepted them for variable restores. Modes are now handled on their own, and
+  only for state restores. A missing or unreadable snapshot now exits 5, a guard refusal 4.
+- `03-drill.sh` counted any exit 4 as a guard refusal; it now also requires the baseline message.
+  In the recorded runs the refused snapshot had just been read by the detector.
+- `summarize.py` now also fails on missing drill results and on uneven or mixed offline runs.
+- The redaction in `env.sh` covers the two secret fields this demo has (`result` and
+  `bcrypt_hash`); other resources need their own patterns.
+
 ## Results
 
 See [`results/summary.md`](results/summary.md). Raw runs are in `results/*.jsonl`; the

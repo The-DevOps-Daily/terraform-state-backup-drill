@@ -2,8 +2,9 @@
 # Copies that survive losing the primary store:
 #  1. plakar sync to a second store (an offsite disk or another server)
 #  2. plakar ptar: one encrypted, self-contained file for cold storage
-# Then lose everything at once (both states, the CI store and the primary
-# store) and restore from each copy, timed. Writes results/offline.jsonl.
+# Then lose the live data and the primary store at once (both states, the CI
+# store, the primary Plakar store) and restore from each copy, timed. The copies,
+# the passphrase, the apply log and the stack configs stay on this host. Writes results/offline.jsonl.
 # usage: 04-offline.sh <runs-per-copy>
 source "$(dirname "$0")/env.sh"
 runs="${1:-5}"; out="$ROOT/results/offline.jsonl"; mkdir -p "$(dirname "$PTAR")"
@@ -32,9 +33,9 @@ for r in $(seq 1 "$runs"); do
     STORE="$src" bash "$ROOT/scripts/restore.sh" "$snap" states >/dev/null
     STORE="$src" bash "$ROOT/scripts/restore.sh" "$snap" ci >/dev/null
     t1=$(now_ms)
-    ver=$(STORE="$src" bash "$ROOT/scripts/verify.sh" "$snap" all | tail -1)
+    set +e; ver=$(STORE="$src" bash "$ROOT/scripts/verify.sh" "$snap" all | tail -1); vrc=$?; set -e
     t2=$(now_ms)
-    printf '{"step":"total-loss","run":%d,"copy":"%s","snapshot":"%s","restore_ms":%d,"verify_ms":%d,"verify":%s}\n' \
-      "$r" "$copy" "$snap" $((t1 - t0)) $((t2 - t1)) "$ver" | tee -a "$out"
+    printf '{"step":"total-loss","run":%d,"copy":"%s","snapshot":"%s","restore_ms":%d,"verify_ms":%d,"verify_exit":%d,"verify":%s}\n' \
+      "$r" "$copy" "$snap" $((t1 - t0)) $((t2 - t1)) "$vrc" "$ver" | tee -a "$out"
   done
 done

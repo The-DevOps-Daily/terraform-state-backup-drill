@@ -1,4 +1,11 @@
+data.terraform_remote_state.network: Reading...
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
   + create
+
+Terraform planned the following actions, but then encountered a problem:
+
   # random_password.db["auth"] will be created
   + resource "random_password" "db" {
       + bcrypt_hash = (sensitive value)
@@ -14,6 +21,8 @@
       + result      = (sensitive value)
       + special     = false
       + upper       = true
+    }
+
   # random_password.db["billing"] will be created
   + resource "random_password" "db" {
       + bcrypt_hash = (sensitive value)
@@ -29,6 +38,8 @@
       + result      = (sensitive value)
       + special     = false
       + upper       = true
+    }
+
   # random_password.db["orders"] will be created
   + resource "random_password" "db" {
       + bcrypt_hash = (sensitive value)
@@ -38,3 +49,27 @@
       + min_lower   = 0
       + min_numeric = 0
       + min_special = 0
+      + min_upper   = 0
+      + number      = true
+      + numeric     = true
+      + result      = (sensitive value)
+      + special     = false
+      + upper       = true
+    }
+
+Plan: 3 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + db_password_ids = {
+      + auth    = (known after apply)
+      + billing = (known after apply)
+      + orders  = (known after apply)
+    }
+
+Error: Unable to find remote state
+
+  with data.terraform_remote_state.network,
+  on main.tf line 35, in data "terraform_remote_state" "network":
+  35: data "terraform_remote_state" "network" {
+
+No stored state was found for the given workspace in the given backend.

@@ -1,0 +1,15 @@
+network_state_bytes=741754
+app_state_bytes=1283712
+ci_export_bytes=24178
+$ plakar info (encryption section)
+Encryption:
+ - SubkeyAlgorithm: AES256-KW
+ - DataAlgorithm: AES256-GCM-SIV
+ - ChunkSize: 65536
+ - KDF: ARGON2ID
+   - SaltSize: 16
+   - KeyLen: 32
+   - Time: 4
+   - Memory: 262144
+   - Thread: 1
+Snapshots: 10

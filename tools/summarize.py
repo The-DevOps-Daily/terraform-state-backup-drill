@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Turn results/*.jsonl into results/summary.md and results/summary.json.
 
-Refuses drill files that mix code stamps, and fails if any run did not pass
-every check, so a summary can only describe one clean, complete experiment.
+Refuses drill files that mix code stamps. Writes the summary, then exits 1 if
+any run failed a check, restored a snapshot other than the expected one, was
+not detected as expected, or if a scenario has fewer runs than the others.
 """
 import json
 import os
@@ -34,12 +35,16 @@ def fmt(st):
     return f'{st["median"]} ({st["min"]}-{st["max"]})'
 
 
+PROBLEMS = []
+
+
 def passed(ver, scenario):
     if ver.get("plakar_check") != "OK":
         return False
     if scenario in ("delete", "tamper", "rollback", "total-loss"):
         for st in ("network", "app"):
-            if not (ver.get(f"{st}_sha256_match") and ver.get(f"{st}_matches_apply_log") and ver.get(f"{st}_plan_exit") == 0):
+            if not (ver.get(f"{st}_raw_sha256_match") and ver.get(f"{st}_pull_sha256_match")
+                    and ver.get(f"{st}_matches_apply_log") and ver.get(f"{st}_plan_exit") == 0):
                 return False
     if scenario in ("wipe", "total-loss"):
         if not ver.get("ci_sha256_match"):
@@ -87,8 +92,12 @@ def main():
                   "|---|---|---|---|---|---|---|"]
         for sc in ("delete", "tamper", "rollback", "wipe"):
             rows = [d for d in drills if d["scenario"] == sc]
-            ok = sum(passed(d["verify"], sc) for d in rows)
+            ok = sum(passed(d["verify"], sc) and d.get("verify_exit") == 0 for d in rows)
             right = sum(d["restored_from"] == d["expected_good"] for d in rows)
+            if ok != len(rows) or right != len(rows):
+                PROBLEMS.append(f"{sc}: {ok}/{len(rows)} verified, {right}/{len(rows)} expected snapshot")
+            if any(d.get("scheduled_exit") != 3 for d in rows):
+                PROBLEMS.append(f"{sc}: the scheduled job did not alert (exit 3) in every run")
             det = stats([d["detect_ms"] for d in rows])
             rst = stats([d["restore_ms"] for d in rows])
             ver = stats([d["verify_ms"] for d in rows])
@@ -103,6 +112,14 @@ def main():
         out["drills"]["rollback"]["app_flagged"] = rb_flagged
         refused = sum(d.get("bad_snapshot_restore_refused") is True for d in tam + rb)
         out["drills"]["bad_snapshot_restore_refused"] = refused
+        counts = {sc: out["drills"][sc]["runs"] for sc in ("delete", "tamper", "rollback", "wipe")}
+        if len(set(counts.values())) != 1:
+            PROBLEMS.append(f"uneven run counts {counts}")
+        if flagged != len(tam) or rb_flagged != len(rb) or refused != len(tam) + len(rb):
+            PROBLEMS.append("a tamper or rollback run was not flagged as expected or its bad snapshot was not refused")
+        for d in drills:
+            if d["scenario"] in ("delete", "wipe") and d["detected"] != {"backup_refused": True}:
+                PROBLEMS.append(f'{d["scenario"]} round {d["round"]}: backup was not refused')
         lines += ["", f"Tamper runs where the detector flagged both changed states: {flagged} of {len(tam)}.",
                   f"Tamper and rollback runs where restore.sh refused the snapshot holding the bad state: {refused} of {len(tam) + len(rb)}.",
                   f"Rollback runs where the detector flagged exactly the app state: {rb_flagged} of {len(rb)}.", ""]
@@ -115,12 +132,14 @@ def main():
                   f'sync to the second store: {s(copies["sync_ms"])} s; ptar export: {s(copies["ptar_ms"])} s; '
                   f'{copies["snapshots"]} snapshots. Primary store {copies["primary_bytes"]:,} bytes, '
                   f'second store {copies["offsite_bytes"]:,} bytes, ptar {copies["ptar_bytes"]:,} bytes.', "",
-                  "Total loss (both states, the CI store and the primary store), restored from each copy:", "",
+                  "Live data and primary store lost (both states, the CI store, the primary Plakar store), restored from each copy:", "",
                   "| Copy | Runs | All checks passed | Restore | Verify |", "|---|---|---|---|---|"]
         out["total_loss"] = {}
         for c in ("offsite", "ptar"):
             rows = [o for o in off if o.get("copy") == c]
-            ok = sum(passed(o["verify"], "total-loss") for o in rows)
+            ok = sum(passed(o["verify"], "total-loss") and o.get("verify_exit") == 0 for o in rows)
+            if ok != len(rows):
+                PROBLEMS.append(f"total loss from {c}: {ok}/{len(rows)} verified")
             rst = stats([o["restore_ms"] for o in rows])
             ver = stats([o["verify_ms"] for o in rows])
             out["total_loss"][c] = {"runs": len(rows), "passed": ok, "restore_s": rst, "verify_s": ver}
@@ -146,6 +165,8 @@ def main():
     with open(os.path.join(RES, "summary.md"), "w") as f:
         f.write("\n".join(lines))
     print("\n".join(lines))
+    if PROBLEMS:
+        sys.exit("summary written, but the experiment has problems:\n- " + "\n- ".join(PROBLEMS))
 
 
 if __name__ == "__main__":

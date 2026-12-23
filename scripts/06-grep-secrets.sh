@@ -11,14 +11,25 @@ password=$($TF -chdir="$ROOT/stacks/app" state pull | jq -r '.resources[] | sele
 tmpd=$(mktemp -d /dev/shm/plaintext-control.XXXXXX); trap 'rm -rf "$tmpd"' EXIT
 plain="$tmpd/store"
 snap=$(latest_snapshot)
+[ -n "$password" ] && [ "$password" != null ] && [ -n "$canary" ] || { echo "missing search values" >&2; exit 1; }
 PLAKAR_INSECURE_PLAINTEXT=1 plakar at "$plain" create -plaintext >/dev/null 2>&1
-PLAKAR_INSECURE_PLAINTEXT=1 pk at "$STORE" sync "$snap" to "$plain" >/dev/null 2>&1 || true
-hits() { grep -r -a -l -F -e "$2" "$1" 2>/dev/null | wc -l; }
+# The control must hold the snapshot, or a zero there would mean nothing.
+PLAKAR_INSECURE_PLAINTEXT=1 pk at "$STORE" sync "$snap" to "$plain" </dev/null >/dev/null 2>&1
+[ "$(PLAKAR_INSECURE_PLAINTEXT=1 plakar at "$plain" ls | snap_lines | wc -l)" -ge 1 ] || { echo "control sync failed" >&2; exit 1; }
+hits() {  # files under $1 containing $2; a read error fails the script instead of counting 0
+  [ -e "$1" ] || { echo "missing $1" >&2; exit 1; }
+  local out rc=0; out=$(grep -r -a -l -F -e "$2" "$1") || rc=$?
+  [ "$rc" -le 1 ] || { echo "grep failed on $1" >&2; exit 1; }
+  grep -c . <<< "$out" || true
+}
 {
   echo "{"
   # Anyone holding the bucket credentials reads the state object as JSON.
   obj=$(aws --endpoint-url "$S3_ENDPOINT" s3 cp s3://tfstate/app/terraform.tfstate -)
-  printf '  "%s": {"password_readable": %s},\n' "s3_state_object_via_api" "$( [ "$(grep -cF -e "$password" <<< "$obj")" -gt 0 ] && echo true || echo false)"
+  [ -n "$obj" ] || { echo "could not read the S3 object" >&2; exit 1; }
+  printf '  "%s": {"password_readable": %s, "canary_readable": %s},\n' "s3_state_object_via_api" \
+    "$( [ "$(grep -cF -e "$password" <<< "$obj")" -gt 0 ] && echo true || echo false)" \
+    "$( [ "$(grep -cF -e "$canary" <<< "$obj")" -gt 0 ] && echo true || echo false)"
   for loc in "ci_store:$WORK/ci-store" "plakar_primary:$STORE" \
              "plakar_offsite:$OFFSITE" "ptar:$PTAR" "plaintext_plakar_control:$plain"; do
     name="${loc%%:*}"; path="${loc#*:}"

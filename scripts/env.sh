@@ -48,12 +48,17 @@ LEDGER="$WORK/ci-log/applies.log"     # what the CI apply job recorded
 
 pk() { plakar -keyfile "$PASSFILE" "$@"; }
 
-# The newest trusted apply-log entry for a stack at or before a UTC time
-# (default: now). Prints "<serial> <sha256>". Log lines: time, stack, serial,
-# sha256[, note]. Entries noted "untrusted-..." are ignored.
+# The newest trusted log entry for a stack at or before a UTC time (default:
+# now). Prints "<serial> <sha256>". Log lines: time, stack, serial, sha256 and
+# an optional note. Trusted: apply entries (no note) and deliberate
+# "rollback-restore:" entries. Anything else, such as "untrusted-restore:", is
+# ignored, so it can never become the expected state.
 ledger_latest() {
-  awk -F'\t' -v st="$1" -v t="${2:-9999}" '$2 == st && $1 <= t && $5 !~ /^untrusted/ { s = $3; h = $4 } END { if (h != "") print s, h }' "$LEDGER"
+  awk -F'\t' -v st="$1" -v t="${2:-9999}" '$2 == st && $1 <= t && ($5 == "" || $5 ~ /^rollback-restore:/) { s = $3; h = $4 } END { if (h != "") print s, h }' "$LEDGER"
 }
+
+# Hide generated secret values in diffs and logs before they are written anywhere.
+redact_secrets() { sed -E 's/("(result|bcrypt_hash)": ")[^"]+"/\1<redacted>"/g'; }
 
 # Digests of the two state files in a snapshot, as "network <sha>" and
 # "app <sha>". Fails if plakar fails or a line is missing or malformed.
@@ -87,11 +92,17 @@ changed_in() {
   echo "${bad[*]:-}"
 }
 
-# Plakar keeps a local cache that grows with every snapshot (hundreds of MB over
-# a long run). The drill clears it before each run, outside the timed steps, so
-# every timed command starts with a cold cache.
+# Plakar keeps a local cache that grows with the number of snapshots. The
+# drill clears it before each scenario run, outside the timed steps; commands
+# inside one run can reuse what earlier commands of that run cached.
 clear_plakar_cache() {
   pkill -f -- "-cachedir $XDG_CACHE_HOME/plakar cached" 2>/dev/null || true
   rm -rf "$XDG_CACHE_HOME/plakar"
 }
-newest_good() { bash "$ROOT/scripts/detect.sh" | tail -1 | jq -r .last_good; }
+# Newest snapshot whose states match the log. detect.sh exits 3 when the
+# newest snapshot does not match; the JSON line still names the last good one.
+newest_good() {
+  local out rc=0; out=$(bash "$ROOT/scripts/detect.sh") || rc=$?
+  [ "$rc" = 0 ] || [ "$rc" = 3 ] || return 1
+  tail -1 <<< "$out" | jq -er '.last_good | select(length > 0)'
+}

@@ -5,6 +5,9 @@
 # usage: backup.sh [tag]   prints the snapshot id on the last line
 source "$(dirname "$0")/env.sh"
 tag="${1:-scheduled}"
+# One backup at a time: cron and the apply job share the staging directory.
+exec 9> "$WORK/backup.lock"
+flock -w 300 9 || { echo "another backup is still running" >&2; exit 1; }
 # Fixed path so snapshots address files the same way every time. mkdir fails if
 # anything already sits there that we could not remove, so the job stops
 # instead of writing into a directory someone else made.

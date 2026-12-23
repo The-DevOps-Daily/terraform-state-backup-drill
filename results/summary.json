@@ -3,21 +3,21 @@
     "cycles": 12,
     "apply_s": {
       "n": 12,
-      "median": 20.5,
-      "min": 18.5,
-      "max": 23.1
+      "median": 15.6,
+      "min": 14.2,
+      "max": 21.6
     },
     "backup_s": {
       "n": 12,
-      "median": 9.0,
-      "min": 7.9,
-      "max": 10.4
+      "median": 7.7,
+      "min": 7.3,
+      "max": 9.6
     },
     "set_bytes": 2049644,
-    "store_bytes_first": 6344045,
-    "store_bytes_last": 30347582
+    "store_bytes_first": 6016679,
+    "store_bytes_last": 32022768
   },
-  "drill_stamp": "3ff1b42b049d",
+  "drill_stamp": "a08b3ef84f1f",
   "drills": {
     "delete": {
       "runs": 8,
@@ -25,21 +25,21 @@
       "expected_snapshot": 8,
       "detect_s": {
         "n": 8,
-        "median": 10.6,
+        "median": 10.5,
         "min": 10.2,
-        "max": 12.0
+        "max": 11.9
       },
       "restore_s": {
         "n": 8,
-        "median": 17.0,
-        "min": 15.5,
-        "max": 18.0
+        "median": 15.8,
+        "min": 15.2,
+        "max": 16.2
       },
       "verify_s": {
         "n": 8,
-        "median": 23.5,
-        "min": 20.0,
-        "max": 25.8
+        "median": 22.2,
+        "min": 21.2,
+        "max": 24.8
       }
     },
     "tamper": {
@@ -48,21 +48,21 @@
       "expected_snapshot": 8,
       "detect_s": {
         "n": 8,
-        "median": 27.5,
-        "min": 25.4,
-        "max": 34.4
+        "median": 25.3,
+        "min": 24.5,
+        "max": 36.0
       },
       "restore_s": {
         "n": 8,
-        "median": 16.3,
-        "min": 15.7,
-        "max": 19.5
+        "median": 15.6,
+        "min": 15.3,
+        "max": 17.5
       },
       "verify_s": {
         "n": 8,
-        "median": 20.2,
-        "min": 19.5,
-        "max": 28.7
+        "median": 22.4,
+        "min": 21.1,
+        "max": 24.3
       },
       "both_states_flagged": 8
     },
@@ -72,21 +72,21 @@
       "expected_snapshot": 8,
       "detect_s": {
         "n": 8,
-        "median": 26.7,
-        "min": 25.0,
-        "max": 28.5
+        "median": 25.8,
+        "min": 25.3,
+        "max": 26.7
       },
       "restore_s": {
         "n": 8,
-        "median": 16.6,
-        "min": 15.7,
-        "max": 17.3
+        "median": 15.6,
+        "min": 15.2,
+        "max": 17.4
       },
       "verify_s": {
         "n": 8,
-        "median": 22.2,
-        "min": 19.3,
-        "max": 25.4
+        "median": 24.2,
+        "min": 21.0,
+        "max": 30.5
       },
       "app_flagged": 8
     },
@@ -96,32 +96,32 @@
       "expected_snapshot": 8,
       "detect_s": {
         "n": 8,
-        "median": 11.7,
+        "median": 11.3,
         "min": 10.9,
-        "max": 12.5
+        "max": 11.9
       },
       "restore_s": {
         "n": 8,
-        "median": 14.5,
-        "min": 13.4,
-        "max": 15.4
+        "median": 14.0,
+        "min": 13.9,
+        "max": 14.4
       },
       "verify_s": {
         "n": 8,
-        "median": 9.6,
+        "median": 9.3,
         "min": 9.1,
-        "max": 11.8
+        "max": 13.0
       }
     },
     "bad_snapshot_restore_refused": 16
   },
   "copies": {
     "step": "copies",
-    "sync_ms": 12758,
-    "ptar_ms": 12741,
-    "primary_bytes": 24422143,
-    "offsite_bytes": 23718038,
-    "ptar_bytes": 1292339,
+    "sync_ms": 15579,
+    "ptar_ms": 12558,
+    "primary_bytes": 25945145,
+    "offsite_bytes": 24173944,
+    "ptar_bytes": 1290936,
     "snapshots": 10
   },
   "total_loss": {
@@ -131,14 +131,14 @@
       "restore_s": {
         "n": 5,
         "median": 41.7,
-        "min": 40.2,
-        "max": 44.4
+        "min": 39.4,
+        "max": 44.2
       },
       "verify_s": {
         "n": 5,
-        "median": 21.3,
-        "min": 20.0,
-        "max": 28.6
+        "median": 22.4,
+        "min": 21.0,
+        "max": 25.7
       }
     },
     "ptar": {
@@ -146,24 +146,24 @@
       "passed": 5,
       "restore_s": {
         "n": 5,
-        "median": 41.6,
-        "min": 40.3,
-        "max": 44.6
+        "median": 39.5,
+        "min": 39.2,
+        "max": 44.5
       },
       "verify_s": {
         "n": 5,
-        "median": 20.1,
-        "min": 19.3,
-        "max": 21.6
+        "median": 23.8,
+        "min": 21.0,
+        "max": 31.4
       }
     }
   },
   "open_cost": {
     "encrypted": {
       "n": 5,
-      "median": 4.6,
-      "min": 4.4,
-      "max": 5.3
+      "median": 4.4,
+      "min": 4.3,
+      "max": 4.4
     },
     "plaintext": {
       "n": 5,
@@ -174,7 +174,8 @@
   },
   "secrets_grep": {
     "s3_state_object_via_api": {
-      "password_readable": true
+      "password_readable": true,
+      "canary_readable": false
     },
     "ci_store": {
       "files_with_password": 0,
@@ -196,13 +197,13 @@
       "files_with_password": 1,
       "files_with_canary": 1
     },
-    "snapshot": "cc73fed8"
+    "snapshot": "10abefe6"
   },
   "state_push_check": {
-    "snapshot": "cc73fed8",
+    "snapshot": "10abefe6",
     "terraform_version": "1.15.8",
-    "snapshot_lineage": "6a741ffc-b3f3-5e91-15f4-849509b10745",
-    "pushed_lineage": "6fa43d21-d8fb-7b20-b95f-7bece6fc59f9",
+    "snapshot_lineage": "3a788283-a63a-0524-199a-8c131494e03c",
+    "pushed_lineage": "aa126f9b-fe15-7a1c-5ab0-805d608f7a8f",
     "snapshot_serial": 23,
     "pushed_serial": 1,
     "resources_and_outputs_identical": true,

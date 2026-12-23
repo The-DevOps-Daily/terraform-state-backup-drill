@@ -1,12 +1,16 @@
-$ bash scripts/backup.sh
+$ bash scripts/scheduled.sh
 REFUSED: app state is empty or missing
-$ bash scripts/restore.sh cc73fed8 states
-$ bash scripts/verify.sh cc73fed8 states
+{"backup_refused":true,"last_good":"10abefe6"}
+(exit 3)
+$ bash scripts/restore.sh 10abefe6 states
+$ bash scripts/verify.sh 10abefe6 states
 {
-  "network_sha256_match": true,
+  "network_raw_sha256_match": true,
+  "network_pull_sha256_match": true,
   "network_matches_apply_log": true,
   "network_plan_exit": 0,
-  "app_sha256_match": true,
+  "app_raw_sha256_match": true,
+  "app_pull_sha256_match": true,
   "app_matches_apply_log": true,
   "app_plan_exit": 0,
   "plakar_check": "OK"

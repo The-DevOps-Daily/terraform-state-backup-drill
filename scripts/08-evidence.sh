@@ -21,9 +21,9 @@ plan_summary() {
   echo "== app plan, only the app state (S3) deleted"; plan_summary app
 } > "$ev/delete-plans-summary.txt"
 {
-  echo '$ bash scripts/backup.sh'; bash "$ROOT/scripts/backup.sh" 2>&1 | grep -v 'integer expression' || true
+  echo '$ bash scripts/scheduled.sh'; { bash "$ROOT/scripts/scheduled.sh" 2>&1 || echo "(exit $?)"; }
   echo "\$ bash scripts/restore.sh $snap states"; bash "$ROOT/scripts/restore.sh" "$snap" states 2>&1
-  echo "\$ bash scripts/verify.sh $snap states"; bash "$ROOT/scripts/verify.sh" "$snap" states 2>&1 | tail -1 | jq .
+  echo "\$ bash scripts/verify.sh $snap states"; { bash "$ROOT/scripts/verify.sh" "$snap" states 2>&1 || true; } | tail -1 | jq .
 } > "$ev/session.txt"
 cat "$ev/delete-plans-summary.txt" "$ev/session.txt"
 # The copies: a second sync sends nothing new, and plakar check reads every
@@ -35,3 +35,12 @@ cat "$ev/delete-plans-summary.txt" "$ev/session.txt"
   echo "snapshots in ptar: $(pk at "$PTAR" ls | snap_lines | wc -l), lines with OK: $(grep -c 'OK' <<< "$out"), lines with KO: $(grep -c 'KO' <<< "$out")"
 } > "$ev/copies-check.txt"
 cat "$ev/copies-check.txt"
+# Sizes of the backed-up files and the store's key-derivation settings.
+{
+  echo "network_state_bytes=$($TF -chdir="$ROOT/stacks/network" state pull | wc -c)"
+  echo "app_state_bytes=$($TF -chdir="$ROOT/stacks/app" state pull | wc -c)"
+  echo "ci_export_bytes=$(CI_STORE="$CI_STORE" python3 "$ROOT/tools/ci_vars.py" export | wc -c)"
+  echo "\$ plakar info (encryption section)"
+  pk at "$STORE" info 2>&1 | sed -n '/^Encryption:/,/^Snapshots:/p' | grep -vE 'Canary|Salt:'
+} > "$ev/sizes-and-kdf.txt"
+cat "$ev/sizes-and-kdf.txt"
